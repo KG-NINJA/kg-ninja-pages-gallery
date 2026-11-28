@@ -1,6 +1,6 @@
 # KG-NINJA Pages Gallery
 
-A static GitHub Pages gallery that arranges screenshots captured from the recorded walkthrough videos of KG-NINJA's GitHub Pages sites. Each card links to the live Pages deployment and its source repository.
+A static GitHub Pages gallery that arranges 128 screenshots captured from the recorded walkthrough videos of KG-NINJA's GitHub Pages sites. Each card links to the live Pages deployment and its source repository. Two additional Pages entries that returned 404 during recording are included as unavailable entries.
 
 ## Local preview
 
@@ -9,6 +9,12 @@ python3 -m http.server 8080
 ```
 
 Then open `http://localhost:8080`.
+
+## Contents
+
+- `index.html`, `styles.css`, `app.js` — the static gallery
+- `data.js` — site metadata in recording order
+- `assets/screenshots/` — optimized WebP screenshots extracted from the recordings
 
 ## Deployment
 
