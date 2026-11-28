@@ -83,7 +83,7 @@ button, input, select { font: inherit; }
 }
 .github-link:hover { color: var(--text); border-color: rgba(120, 247, 209, 0.5); transform: translateY(-1px); }
 
-.hero-copy { max-width: 840px; padding-bottom: 12px; }
+.hero-copy { max-width: 1030px; padding-bottom: 12px; }
 .eyebrow {
   margin: 0 0 14px;
   color: var(--accent);
@@ -94,9 +94,9 @@ button, input, select { font: inherit; }
 }
 h1 {
   margin: 0;
-  font-size: clamp(2.4rem, 7vw, 5.7rem);
-  line-height: 0.98;
-  letter-spacing: -0.07em;
+  font-size: clamp(2.35rem, 5vw, 4.05rem);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
 }
 .lede {
   max-width: 690px;
