@@ -344,11 +344,14 @@ footer {
 }
 @media (max-width: 640px) {
   .hero { width: min(100% - 24px, 1180px); padding-top: 18px; }
+  h1 { font-size: 1.65rem; line-height: 1.22; }
+  .hero-stats div { padding: 12px 9px; border-radius: 16px; }
+  .hero-stats strong { font-size: 1.45rem; }
+  .hero-stats span { font-size: 0.75rem; }
   main, footer { width: min(100% - 24px, 1180px); }
   .topbar { margin-bottom: 52px; }
   .gallery { grid-template-columns: 1fr; gap: 18px; }
   .hero-stats div { flex: 1 1 100px; min-width: 0; }
-  h1 { letter-spacing: -0.055em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
