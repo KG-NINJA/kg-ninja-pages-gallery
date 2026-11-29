@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KG-NINJA Pages Gallery</title>
+  <meta name="description" content="KG-NINJAのGitHub Pagesサイトを、録画スクリーンショット付きで一覧できるギャラリー">
+  <link rel="preload" href="assets/screenshots/001-40hz.webp" as="image">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="hero">
+    <nav class="topbar" aria-label="外部リンク">
+      <a class="brand" href="./" aria-label="KG-NINJA Pages Gallery home">
+        <span class="brand-mark">KG</span>
+        <span>Pages Gallery</span>
+      </a>
+      <a class="github-link" href="https://github.com/KG-NINJA" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+
+    <section class="hero-copy">
+      <p class="eyebrow">Recorded site archive</p>
+      <h1>録画スクリーンショット<br>でたどる<br><span>GitHub Pagesギャラリー</span></h1>
+      <p class="lede">KG-NINJAの公開サイトを録画順に並べ、各カードから実際のGitHub Pagesへ移動できます。</p>
+      <div class="hero-stats" aria-label="ギャラリー統計">
+        <div><strong id="stat-total">0</strong><span>サイト</span></div>
+        <div><strong id="stat-recorded">0</strong><span>録画スクショ</span></div>
+        <div><strong id="stat-issues">0</strong><span>既知の問題</span></div>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="ギャラリー操作">
+      <label class="search-box">
+        <span>検索</span>
+        <input id="search" type="search" placeholder="サイト名で検索…" autocomplete="off">
+      </label>
+      <div class="filter-group" role="group" aria-label="表示フィルター">
+        <button class="filter-button active" data-filter="all" type="button">すべて</button>
+        <button class="filter-button" data-filter="recorded" type="button">録画あり</button>
+        <button class="filter-button" data-filter="issues" type="button">問題あり</button>
+        <button class="filter-button" data-filter="unavailable" type="button">未録画</button>
+      </div>
+      <label class="sort-box">
+        <span>並び順</span>
+        <select id="sort">
+          <option value="order">録画順</option>
+          <option value="name">名前順</option>
+        </select>
+      </label>
+    </section>
+
+    <p class="result-count" id="result-count" aria-live="polite"></p>
+    <section class="gallery" id="gallery" aria-label="サイト一覧"></section>
+    <section class="empty-state" id="empty-state" hidden>
+      <h2>見つかりませんでした</h2>
+      <p>検索条件またはフィルターを変更してください。</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Screenshots were captured from the recorded walkthrough videos. Cards link to the live GitHub Pages deployments.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
