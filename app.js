@@ -160,6 +160,9 @@ function cardHtml(site) {
   const shot = site.screenshot
     ? `<img src="${site.screenshot}" alt="${escapeHtml(t().screenshotAlt(site.repo))}" loading="lazy" decoding="async" fetchpriority="low">`
     : `<div class="placeholder-shot" aria-label="${escapeHtml(t().noRecording)}">404</div>`;
+  const preview = site.preview
+    ? `<video class="preview-video" data-src="${site.preview}" preload="none" muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`
+    : '';
   const text = descriptionFor(site);
   const description = text ? `<p class="card-description">${escapeHtml(text)}</p>` : '';
   const issue = site.issue ? `<p class="issue-note">${escapeHtml(t().issuePrefix + site.issue)}</p>` : '';
@@ -169,7 +172,7 @@ function cardHtml(site) {
   return `
     <article class="card" data-repo="${escapeHtml(site.repo.toLowerCase())}">
       <a class="card-media" href="${site.pages_url}" target="_blank" rel="noopener" aria-label="${escapeHtml(t().openPagesAria(site.repo))}">
-        ${shot}
+        ${shot}${preview}
         <span class="order-badge">#${String(site.order).padStart(3, '0')}</span>
         <span class="status-badge ${status === 'ok' ? '' : status}">${escapeHtml(badgeLabel(site))}</span>
       </a>
@@ -226,10 +229,54 @@ function applyLanguage() {
   });
 }
 
+function bindPreviewPlayback() {
+  gallery.querySelectorAll('.card-media').forEach((media) => {
+    const video = media.querySelector('video[data-src]');
+    if (!video) return;
+    let hovered = false;
+    let focused = false;
+    let wantsPreview = false;
+    const startPreview = () => {
+      if (!video.src) video.src = video.dataset.src;
+      video.play()
+        .then(() => {
+          if (wantsPreview) media.classList.add('preview-active');
+        })
+        .catch(() => {});
+    };
+    const stopPreview = () => {
+      video.pause();
+      media.classList.remove('preview-active');
+    };
+    const updatePreview = () => {
+      wantsPreview = (hovered || focused) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (wantsPreview) startPreview();
+      else stopPreview();
+    };
+    media.addEventListener('mouseenter', () => {
+      hovered = true;
+      updatePreview();
+    });
+    media.addEventListener('mouseleave', () => {
+      hovered = false;
+      updatePreview();
+    });
+    media.addEventListener('focusin', () => {
+      focused = media.matches(':focus-visible');
+      updatePreview();
+    });
+    media.addEventListener('focusout', () => {
+      focused = false;
+      updatePreview();
+    });
+  });
+}
+
 function render() {
   const rows = filteredSites();
   const visibleRows = rows.slice(0, visibleCount);
   gallery.innerHTML = visibleRows.map(cardHtml).join('');
+  bindPreviewPlayback();
   emptyState.hidden = rows.length > 0;
   const remaining = Math.max(0, rows.length - visibleRows.length);
   loadMoreWrap.hidden = remaining === 0;
@@ -257,10 +304,17 @@ languageButtons.forEach((button) => {
     render();
   });
 });
-loadMoreButton.addEventListener('click', () => {
+let loadMoreUsedKeyboard = false;
+loadMoreButton.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') loadMoreUsedKeyboard = true;
+});
+loadMoreButton.addEventListener('click', (event) => {
+  const shouldMoveFocus = loadMoreUsedKeyboard || event.detail === 0;
+  loadMoreUsedKeyboard = false;
   const previousVisibleCount = visibleCount;
   visibleCount += PAGE_SIZE;
   render();
+  if (!shouldMoveFocus) return;
   const firstNewCard = [...gallery.querySelectorAll('.card')][previousVisibleCount];
   firstNewCard?.querySelector('.card-media')?.focus();
 });
