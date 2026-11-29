@@ -19,52 +19,61 @@
         <span class="brand-mark">KG</span>
         <span>Pages Gallery</span>
       </a>
-      <a class="github-link" href="https://github.com/KG-NINJA" target="_blank" rel="noopener">GitHub ↗</a>
+      <div class="nav-actions">
+        <div class="language-switch" role="group" aria-label="Language">
+          <button class="language-button active" type="button" data-lang="ja">日本語</button>
+          <button class="language-button" type="button" data-lang="en">English</button>
+        </div>
+        <a class="github-link" href="https://github.com/KG-NINJA" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
     </nav>
 
     <section class="hero-copy">
-      <p class="eyebrow">Recorded site archive</p>
-      <h1>録画スクリーンショット<br>でたどる<br><span>GitHub Pagesギャラリー</span></h1>
-      <p class="lede">KG-NINJAの公開サイトを録画順に並べ、各カードから実際のGitHub Pagesへ移動できます。</p>
-      <div class="hero-stats" aria-label="ギャラリー統計">
-        <div><strong id="stat-total">0</strong><span>サイト</span></div>
-        <div><strong id="stat-recorded">0</strong><span>録画スクショ</span></div>
-        <div><strong id="stat-issues">0</strong><span>既知の問題</span></div>
+      <p class="eyebrow" id="hero-eyebrow">Recorded site archive</p>
+      <h1 id="hero-title">録画スクリーンショット<br>でたどる<br><span>GitHub Pagesギャラリー</span></h1>
+      <p class="lede" id="hero-lede">KG-NINJAの公開サイトを録画順に並べ、各カードから実際のGitHub Pagesへ移動できます。</p>
+      <div class="hero-stats" aria-label="ギャラリー統計" id="hero-stats">
+        <div><strong id="stat-total">0</strong><span id="stat-total-label">サイト</span></div>
+        <div><strong id="stat-recorded">0</strong><span id="stat-recorded-label">録画スクショ</span></div>
+        <div><strong id="stat-issues">0</strong><span id="stat-issues-label">既知の問題</span></div>
       </div>
     </section>
   </header>
 
   <main>
-    <section class="controls" aria-label="ギャラリー操作">
+    <section class="controls" aria-label="ギャラリー操作" id="controls">
       <label class="search-box">
-        <span>検索</span>
-        <input id="search" type="search" placeholder="サイト名で検索…" autocomplete="off">
+        <span id="search-label">検索</span>
+        <input id="search" type="search" placeholder="サイト名・解説で検索…" autocomplete="off">
       </label>
-      <div class="filter-group" role="group" aria-label="表示フィルター">
+      <div class="filter-group" role="group" aria-label="表示フィルター" id="filter-group">
         <button class="filter-button active" data-filter="all" type="button">すべて</button>
         <button class="filter-button" data-filter="recorded" type="button">録画あり</button>
         <button class="filter-button" data-filter="issues" type="button">問題あり</button>
         <button class="filter-button" data-filter="unavailable" type="button">未録画</button>
       </div>
       <label class="sort-box">
-        <span>並び順</span>
+        <span id="sort-label">並び順</span>
         <select id="sort">
-          <option value="order">録画順</option>
-          <option value="name">名前順</option>
+          <option value="order" id="sort-order-option">録画順</option>
+          <option value="name" id="sort-name-option">名前順</option>
         </select>
       </label>
     </section>
 
     <p class="result-count" id="result-count" aria-live="polite"></p>
     <section class="gallery" id="gallery" aria-label="サイト一覧"></section>
+    <div class="load-more-wrap" id="load-more-wrap" hidden>
+      <button class="load-more-button" id="load-more" type="button"></button>
+    </div>
     <section class="empty-state" id="empty-state" hidden>
-      <h2>見つかりませんでした</h2>
-      <p>検索条件またはフィルターを変更してください。</p>
+      <h2 id="empty-title">見つかりませんでした</h2>
+      <p id="empty-body">検索条件またはフィルターを変更してください。</p>
     </section>
   </main>
 
   <footer>
-    <p>Screenshots were captured from the recorded walkthrough videos. Cards link to the live GitHub Pages deployments.</p>
+    <p id="footer-note">録画した操作動画からキャプチャしたスクリーンショットです。各カードは公開中のGitHub Pagesへリンクしています。</p>
   </footer>
 
   <script src="data.js"></script>

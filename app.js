@@ -5,8 +5,94 @@ const searchInput = document.querySelector('#search');
 const sortSelect = document.querySelector('#sort');
 const resultCount = document.querySelector('#result-count');
 const filterButtons = [...document.querySelectorAll('.filter-button')];
+const languageButtons = [...document.querySelectorAll('.language-button')];
+const loadMoreWrap = document.querySelector('#load-more-wrap');
+const loadMoreButton = document.querySelector('#load-more');
+
+const PAGE_SIZE = 50;
+const TEXT = {
+  ja: {
+    title: 'KG-NINJA Pages Gallery',
+    metaDescription: 'KG-NINJAのGitHub Pagesサイトを、録画スクリーンショット付きで一覧できるギャラリー',
+    navAria: '外部リンク',
+    brandAria: 'KG-NINJA Pages Gallery home',
+    languageAria: '表示言語',
+    heroEyebrow: 'Recorded site archive',
+    heroTitle: '録画スクリーンショット<br>でたどる<br><span>GitHub Pagesギャラリー</span>',
+    heroLede: 'KG-NINJAの公開サイトを録画順に並べ、各カードから実際のGitHub Pagesへ移動できます。',
+    statsAria: 'ギャラリー統計',
+    statTotal: 'サイト',
+    statRecorded: '録画スクショ',
+    statIssues: '既知の問題',
+    controlsAria: 'ギャラリー操作',
+    searchLabel: '検索',
+    searchPlaceholder: 'サイト名・解説で検索…',
+    filterAria: '表示フィルター',
+    filters: { all: 'すべて', recorded: '録画あり', issues: '問題あり', unavailable: '未録画' },
+    sortLabel: '並び順',
+    sortOrder: '録画順',
+    sortName: '名前順',
+    resultCount: (shown, total, all) => `${shown}件を表示 / 一致${total}件 / 全${all}件`,
+    galleryAria: 'サイト一覧',
+    emptyTitle: '見つかりませんでした',
+    emptyBody: '検索条件またはフィルターを変更してください。',
+    loadMore: (remaining) => `さらに表示（残り${remaining}件）`,
+    footer: '録画した操作動画からキャプチャしたスクリーンショットです。各カードは公開中のGitHub Pagesへリンクしています。',
+    badges: { unavailable: '404 / 未録画', issue: '既知の問題', ok: '録画あり' },
+    issuePrefix: '録画時メモ: ',
+    unavailableNote: 'Pages URLは見つかりましたが、録画時点では404だったためスクリーンショットはありません。',
+    screenshotAlt: (repo) => `${repo}の録画スクリーンショット`,
+    openPagesAria: (repo) => `${repo}のGitHub Pagesを開く`,
+    openPages: 'Pagesを開く ↗',
+    repository: 'Repository',
+    noRecording: '録画なし'
+  },
+  en: {
+    title: 'KG-NINJA Pages Gallery',
+    metaDescription: 'A gallery of KGNINJA GitHub Pages sites with screenshots from recorded walkthroughs',
+    navAria: 'External links',
+    brandAria: 'KG-NINJA Pages Gallery home',
+    languageAria: 'Display language',
+    heroEyebrow: 'Recorded site archive',
+    heroTitle: 'Explore recorded<br>screenshots of<br><span>GitHub Pages sites</span>',
+    heroLede: 'Browse KGNINJA public sites in recording order, then open each live GitHub Pages deployment from its card.',
+    statsAria: 'Gallery statistics',
+    statTotal: 'Sites',
+    statRecorded: 'Recorded shots',
+    statIssues: 'Known issues',
+    controlsAria: 'Gallery controls',
+    searchLabel: 'Search',
+    searchPlaceholder: 'Search names or descriptions…',
+    filterAria: 'Display filters',
+    filters: { all: 'All', recorded: 'Recorded', issues: 'Issues', unavailable: 'Not recorded' },
+    sortLabel: 'Sort',
+    sortOrder: 'Recording order',
+    sortName: 'Name',
+    resultCount: (shown, total, all) => `Showing ${shown} of ${total} matches (${all} total)`,
+    galleryAria: 'Site list',
+    emptyTitle: 'No results found',
+    emptyBody: 'Change the search or filters.',
+    loadMore: (remaining) => `Show more (${remaining} remaining)`,
+    footer: 'Screenshots were captured from the recorded walkthrough videos. Cards link to the live GitHub Pages deployments.',
+    badges: { unavailable: '404 / not recorded', issue: 'Known issue', ok: 'Recorded' },
+    issuePrefix: 'Recording note: ',
+    unavailableNote: 'The Pages URL was found, but it returned 404 when recorded, so no screenshot is available.',
+    screenshotAlt: (repo) => `Recorded screenshot of ${repo}`,
+    openPagesAria: (repo) => `Open the GitHub Pages site for ${repo}`,
+    openPages: 'Open Pages ↗',
+    repository: 'Repository',
+    noRecording: 'No recording'
+  }
+};
 
 let activeFilter = 'all';
+let visibleCount = PAGE_SIZE;
+const storedLanguage = localStorage.getItem('gallery-language');
+let currentLanguage = storedLanguage || ((navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'ja');
+
+function t() {
+  return TEXT[currentLanguage];
+}
 
 function statusFor(site) {
   if (!site.loads) return 'unavailable';
@@ -22,10 +108,16 @@ function matchesFilter(site) {
   return true;
 }
 
+function descriptionFor(site) {
+  return currentLanguage === 'en'
+    ? site.description_en || site.description || ''
+    : site.description || '';
+}
+
 function filteredSites() {
   const query = searchInput.value.trim().toLowerCase();
   const rows = sites.filter((site) => {
-    const searchable = `${site.repo} ${site.description || ''}`.toLowerCase();
+    const searchable = `${site.repo} ${site.description || ''} ${site.description_en || ''}`.toLowerCase();
     const matchesQuery = !query || searchable.includes(query);
     return matchesQuery && matchesFilter(site);
   });
@@ -42,36 +134,34 @@ function escapeHtml(value) {
 }
 
 function badgeLabel(site) {
-  const status = statusFor(site);
-  if (status === 'unavailable') return '404 / 未録画';
-  if (status === 'issue') return '既知の問題';
-  return '録画あり';
+  return t().badges[statusFor(site)];
 }
 
 function cardHtml(site) {
   const status = statusFor(site);
   const githubUrl = `https://github.com/KG-NINJA/${encodeURIComponent(site.repo)}`;
   const shot = site.screenshot
-    ? `<img src="${site.screenshot}" alt="${escapeHtml(site.repo)}の録画スクリーンショット" loading="lazy" decoding="async">`
-    : '<div class="placeholder-shot" aria-label="録画なし">404</div>';
-  const description = site.description ? `<p class="card-description">${escapeHtml(site.description)}</p>` : '';
-  const issue = site.issue ? `<p class="issue-note">録画時メモ: ${escapeHtml(site.issue)}</p>` : '';
+    ? `<img src="${site.screenshot}" alt="${escapeHtml(t().screenshotAlt(site.repo))}" loading="lazy" decoding="async" fetchpriority="low">`
+    : `<div class="placeholder-shot" aria-label="${escapeHtml(t().noRecording)}">404</div>`;
+  const text = descriptionFor(site);
+  const description = text ? `<p class="card-description">${escapeHtml(text)}</p>` : '';
+  const issue = site.issue ? `<p class="issue-note">${escapeHtml(t().issuePrefix + site.issue)}</p>` : '';
   const unavailable = status === 'unavailable'
-    ? '<p class="unavailable-note">Pages URLは見つかりましたが、録画時点では404だったためスクリーンショットはありません。</p>'
+    ? `<p class="unavailable-note">${escapeHtml(t().unavailableNote)}</p>`
     : '';
   return `
     <article class="card" data-repo="${escapeHtml(site.repo.toLowerCase())}">
-      <a class="card-media" href="${site.pages_url}" target="_blank" rel="noopener" aria-label="${escapeHtml(site.repo)}のGitHub Pagesを開く">
+      <a class="card-media" href="${site.pages_url}" target="_blank" rel="noopener" aria-label="${escapeHtml(t().openPagesAria(site.repo))}">
         ${shot}
         <span class="order-badge">#${String(site.order).padStart(3, '0')}</span>
-        <span class="status-badge ${status === 'ok' ? '' : status}">${badgeLabel(site)}</span>
+        <span class="status-badge ${status === 'ok' ? '' : status}">${escapeHtml(badgeLabel(site))}</span>
       </a>
       <div class="card-body">
         <div class="card-title-row"><h2>${escapeHtml(site.repo)}</h2></div>
         ${description}${issue}${unavailable}
         <div class="card-actions">
-          <a class="action-link primary" href="${site.pages_url}" target="_blank" rel="noopener">Pagesを開く ↗</a>
-          <a class="action-link secondary" href="${githubUrl}" target="_blank" rel="noopener">Repository</a>
+          <a class="action-link primary" href="${site.pages_url}" target="_blank" rel="noopener">${escapeHtml(t().openPages)}</a>
+          <a class="action-link secondary" href="${githubUrl}" target="_blank" rel="noopener">${escapeHtml(t().repository)}</a>
         </div>
       </div>
     </article>`;
@@ -83,22 +173,80 @@ function renderStats() {
   document.querySelector('#stat-issues').textContent = sites.filter((site) => site.issue || !site.loads).length;
 }
 
+function applyLanguage() {
+  const text = t();
+  document.documentElement.lang = currentLanguage;
+  document.title = text.title;
+  document.querySelector('meta[name="description"]').setAttribute('content', text.metaDescription);
+  document.querySelector('.topbar').setAttribute('aria-label', text.navAria);
+  document.querySelector('.brand').setAttribute('aria-label', text.brandAria);
+  document.querySelector('.language-switch').setAttribute('aria-label', text.languageAria);
+  document.querySelector('#hero-eyebrow').textContent = text.heroEyebrow;
+  document.querySelector('#hero-title').innerHTML = text.heroTitle;
+  document.querySelector('#hero-lede').textContent = text.heroLede;
+  document.querySelector('#hero-stats').setAttribute('aria-label', text.statsAria);
+  document.querySelector('#stat-total-label').textContent = text.statTotal;
+  document.querySelector('#stat-recorded-label').textContent = text.statRecorded;
+  document.querySelector('#stat-issues-label').textContent = text.statIssues;
+  document.querySelector('#controls').setAttribute('aria-label', text.controlsAria);
+  document.querySelector('#search-label').textContent = text.searchLabel;
+  searchInput.placeholder = text.searchPlaceholder;
+  document.querySelector('#filter-group').setAttribute('aria-label', text.filterAria);
+  filterButtons.forEach((button) => {
+    button.textContent = text.filters[button.dataset.filter];
+  });
+  document.querySelector('#sort-label').textContent = text.sortLabel;
+  document.querySelector('#sort-order-option').textContent = text.sortOrder;
+  document.querySelector('#sort-name-option').textContent = text.sortName;
+  gallery.setAttribute('aria-label', text.galleryAria);
+  document.querySelector('#empty-title').textContent = text.emptyTitle;
+  document.querySelector('#empty-body').textContent = text.emptyBody;
+  document.querySelector('#footer-note').textContent = text.footer;
+  languageButtons.forEach((button) => {
+    const active = button.dataset.lang === currentLanguage;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
 function render() {
   const rows = filteredSites();
-  gallery.innerHTML = rows.map(cardHtml).join('');
+  const visibleRows = rows.slice(0, visibleCount);
+  gallery.innerHTML = visibleRows.map(cardHtml).join('');
   emptyState.hidden = rows.length > 0;
-  resultCount.textContent = `${rows.length}件を表示 / 全${sites.length}件`;
+  const remaining = Math.max(0, rows.length - visibleRows.length);
+  loadMoreWrap.hidden = remaining === 0;
+  loadMoreButton.textContent = t().loadMore(remaining);
+  resultCount.textContent = t().resultCount(visibleRows.length, rows.length, sites.length);
+}
+
+function resetAndRender() {
+  visibleCount = PAGE_SIZE;
+  render();
 }
 
 filterButtons.forEach((button) => {
   button.addEventListener('click', () => {
     activeFilter = button.dataset.filter;
     filterButtons.forEach((item) => item.classList.toggle('active', item === button));
+    resetAndRender();
+  });
+});
+languageButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    currentLanguage = button.dataset.lang;
+    localStorage.setItem('gallery-language', currentLanguage);
+    applyLanguage();
     render();
   });
 });
-searchInput.addEventListener('input', render);
-sortSelect.addEventListener('change', render);
+loadMoreButton.addEventListener('click', () => {
+  visibleCount += PAGE_SIZE;
+  render();
+});
+searchInput.addEventListener('input', resetAndRender);
+sortSelect.addEventListener('change', resetAndRender);
 
+applyLanguage();
 renderStats();
 render();
