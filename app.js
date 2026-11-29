@@ -233,21 +233,42 @@ function bindPreviewPlayback() {
   gallery.querySelectorAll('.card-media').forEach((media) => {
     const video = media.querySelector('video[data-src]');
     if (!video) return;
+    let hovered = false;
+    let focused = false;
+    let wantsPreview = false;
     const startPreview = () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (!video.src) video.src = video.dataset.src;
       video.play()
-        .then(() => media.classList.add('preview-active'))
+        .then(() => {
+          if (wantsPreview) media.classList.add('preview-active');
+        })
         .catch(() => {});
     };
     const stopPreview = () => {
       video.pause();
       media.classList.remove('preview-active');
     };
-    media.addEventListener('mouseenter', startPreview);
-    media.addEventListener('mouseleave', stopPreview);
-    media.addEventListener('focusin', startPreview);
-    media.addEventListener('focusout', stopPreview);
+    const updatePreview = () => {
+      wantsPreview = (hovered || focused) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (wantsPreview) startPreview();
+      else stopPreview();
+    };
+    media.addEventListener('mouseenter', () => {
+      hovered = true;
+      updatePreview();
+    });
+    media.addEventListener('mouseleave', () => {
+      hovered = false;
+      updatePreview();
+    });
+    media.addEventListener('focusin', () => {
+      focused = true;
+      updatePreview();
+    });
+    media.addEventListener('focusout', () => {
+      focused = false;
+      updatePreview();
+    });
   });
 }
 
