@@ -87,7 +87,24 @@ const TEXT = {
 
 let activeFilter = 'all';
 let visibleCount = PAGE_SIZE;
-const storedLanguage = localStorage.getItem('gallery-language');
+
+function readStoredLanguage() {
+  try {
+    return localStorage.getItem('gallery-language');
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredLanguage(language) {
+  try {
+    localStorage.setItem('gallery-language', language);
+  } catch {
+    // Language switching still works for the current page when storage is unavailable.
+  }
+}
+
+const storedLanguage = readStoredLanguage();
 let currentLanguage = storedLanguage || ((navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'ja');
 
 function t() {
@@ -235,7 +252,7 @@ filterButtons.forEach((button) => {
 languageButtons.forEach((button) => {
   button.addEventListener('click', () => {
     currentLanguage = button.dataset.lang;
-    localStorage.setItem('gallery-language', currentLanguage);
+    writeStoredLanguage(currentLanguage);
     applyLanguage();
     render();
   });
