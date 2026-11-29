@@ -164,8 +164,11 @@ function cardHtml(site) {
   const shot = site.screenshot
     ? `<img src="${site.screenshot}" alt="${escapeHtml(t().screenshotAlt(site.repo))}" loading="lazy" decoding="async" fetchpriority="low">`
     : `<div class="placeholder-shot" aria-label="${escapeHtml(t().noRecording)}">404</div>`;
-  const preview = site.preview
-    ? `<video class="preview-video" data-src="${site.preview}" preload="none" muted loop playsinline disablepictureinpicture aria-hidden="true"></video><button class="preview-toggle" type="button" aria-label="${escapeHtml(t().previewPlay(site.repo))}" aria-pressed="false">▶</button>`
+  const previewVideo = site.preview
+    ? `<video class="preview-video" data-src="${site.preview}" preload="none" muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`
+    : '';
+  const previewToggle = site.preview
+    ? `<button class="preview-toggle" type="button" aria-label="${escapeHtml(t().previewPlay(site.repo))}" aria-pressed="false">▶</button>`
     : '';
   const text = descriptionFor(site);
   const description = text ? `<p class="card-description">${escapeHtml(text)}</p>` : '';
@@ -176,8 +179,9 @@ function cardHtml(site) {
   return `
     <article class="card" data-repo="${escapeHtml(site.repo.toLowerCase())}" data-repo-name="${escapeHtml(site.repo)}">
       <div class="card-media">
-        ${shot}${preview}
+        ${shot}${previewVideo}
         <a class="media-link" href="${site.pages_url}" target="_blank" rel="noopener" aria-label="${escapeHtml(t().openPagesAria(site.repo))}"></a>
+        ${previewToggle}
         <span class="order-badge">#${String(site.order).padStart(3, '0')}</span>
         <span class="status-badge ${status === 'ok' ? '' : status}">${escapeHtml(badgeLabel(site))}</span>
       </div>
