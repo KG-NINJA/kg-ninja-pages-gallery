@@ -258,8 +258,11 @@ languageButtons.forEach((button) => {
   });
 });
 loadMoreButton.addEventListener('click', () => {
+  const previousVisibleCount = visibleCount;
   visibleCount += PAGE_SIZE;
   render();
+  const firstNewCard = [...gallery.querySelectorAll('.card')][previousVisibleCount];
+  firstNewCard?.querySelector('.card-media')?.focus();
 });
 searchInput.addEventListener('input', resetAndRender);
 sortSelect.addEventListener('change', resetAndRender);
