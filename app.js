@@ -161,7 +161,7 @@ function cardHtml(site) {
     ? `<img src="${site.screenshot}" alt="${escapeHtml(t().screenshotAlt(site.repo))}" loading="lazy" decoding="async" fetchpriority="low">`
     : `<div class="placeholder-shot" aria-label="${escapeHtml(t().noRecording)}">404</div>`;
   const preview = site.preview
-    ? `<video class="preview-video" data-src="${site.preview}" preload="none" muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`
+    ? `<video class="preview-video" data-src="${site.preview}" preload="none" muted loop playsinline disablepictureinpicture aria-hidden="true"></video><span class="preview-hint" aria-hidden="true">▶</span>`
     : '';
   const text = descriptionFor(site);
   const description = text ? `<p class="card-description">${escapeHtml(text)}</p>` : '';
@@ -235,7 +235,9 @@ function bindPreviewPlayback() {
     if (!video) return;
     let hovered = false;
     let focused = false;
+    let manuallyActive = false;
     let wantsPreview = false;
+    const hoverIsUnavailable = () => window.matchMedia('(hover: none)').matches;
     const startPreview = () => {
       if (!video.src) video.src = video.dataset.src;
       video.play()
@@ -249,10 +251,16 @@ function bindPreviewPlayback() {
       media.classList.remove('preview-active');
     };
     const updatePreview = () => {
-      wantsPreview = (hovered || focused) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      wantsPreview = manuallyActive || ((hovered || focused) && !hoverIsUnavailable());
       if (wantsPreview) startPreview();
       else stopPreview();
     };
+    media.addEventListener('click', (event) => {
+      if (!hoverIsUnavailable()) return;
+      event.preventDefault();
+      manuallyActive = !manuallyActive;
+      updatePreview();
+    });
     media.addEventListener('mouseenter', () => {
       hovered = true;
       updatePreview();
