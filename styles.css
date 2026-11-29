@@ -263,6 +263,38 @@ input:focus, select:focus { border-color: rgba(120, 247, 209, 0.72); box-shadow:
   pointer-events: none;
 }
 .card-media.preview-active .preview-video { opacity: 1; }
+.media-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  text-decoration: none;
+}
+.media-link:focus-visible {
+  outline-offset: -4px;
+}
+.preview-toggle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  display: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 999px;
+  background: rgba(5, 7, 13, 0.68);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+  color: var(--text);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+@media (hover: none) {
+  .preview-toggle { display: grid; }
+}
 .card-media::after {
   content: "";
   position: absolute;
@@ -273,13 +305,14 @@ input:focus, select:focus { border-color: rgba(120, 247, 209, 0.72); box-shadow:
 }
 .order-badge, .status-badge {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border-radius: 999px;
   backdrop-filter: blur(12px);
   font-weight: 800;
+  pointer-events: none;
 }
 .order-badge {
   left: 12px;

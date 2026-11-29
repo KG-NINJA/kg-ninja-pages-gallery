@@ -45,7 +45,9 @@ const TEXT = {
     openPagesAria: (repo) => `${repo}のGitHub Pagesを開く`,
     openPages: 'Pagesを開く ↗',
     repository: 'Repository',
-    noRecording: '録画なし'
+    noRecording: '録画なし',
+    previewPlay: (repo) => `${repo}のプレビューを再生`,
+    previewStop: (repo) => `${repo}のプレビューを停止`
   },
   en: {
     title: 'KG-NINJA Pages Gallery',
@@ -81,7 +83,9 @@ const TEXT = {
     openPagesAria: (repo) => `Open the GitHub Pages site for ${repo}`,
     openPages: 'Open Pages ↗',
     repository: 'Repository',
-    noRecording: 'No recording'
+    noRecording: 'No recording',
+    previewPlay: (repo) => `Play the preview for ${repo}`,
+    previewStop: (repo) => `Stop the preview for ${repo}`
   }
 };
 
@@ -160,8 +164,11 @@ function cardHtml(site) {
   const shot = site.screenshot
     ? `<img src="${site.screenshot}" alt="${escapeHtml(t().screenshotAlt(site.repo))}" loading="lazy" decoding="async" fetchpriority="low">`
     : `<div class="placeholder-shot" aria-label="${escapeHtml(t().noRecording)}">404</div>`;
-  const preview = site.preview
+  const previewVideo = site.preview
     ? `<video class="preview-video" data-src="${site.preview}" preload="none" muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`
+    : '';
+  const previewToggle = site.preview
+    ? `<button class="preview-toggle" type="button" aria-label="${escapeHtml(t().previewPlay(site.repo))}" aria-pressed="false">▶</button>`
     : '';
   const text = descriptionFor(site);
   const description = text ? `<p class="card-description">${escapeHtml(text)}</p>` : '';
@@ -170,12 +177,14 @@ function cardHtml(site) {
     ? `<p class="unavailable-note">${escapeHtml(t().unavailableNote)}</p>`
     : '';
   return `
-    <article class="card" data-repo="${escapeHtml(site.repo.toLowerCase())}">
-      <a class="card-media" href="${site.pages_url}" target="_blank" rel="noopener" aria-label="${escapeHtml(t().openPagesAria(site.repo))}">
-        ${shot}${preview}
+    <article class="card" data-repo="${escapeHtml(site.repo.toLowerCase())}" data-repo-name="${escapeHtml(site.repo)}">
+      <div class="card-media">
+        ${shot}${previewVideo}
+        <a class="media-link" href="${site.pages_url}" target="_blank" rel="noopener" aria-label="${escapeHtml(t().openPagesAria(site.repo))}"></a>
+        ${previewToggle}
         <span class="order-badge">#${String(site.order).padStart(3, '0')}</span>
         <span class="status-badge ${status === 'ok' ? '' : status}">${escapeHtml(badgeLabel(site))}</span>
-      </a>
+      </div>
       <div class="card-body">
         <div class="card-title-row"><h2>${escapeHtml(site.repo)}</h2></div>
         ${description}${issue}${unavailable}
@@ -233,9 +242,19 @@ function bindPreviewPlayback() {
   gallery.querySelectorAll('.card-media').forEach((media) => {
     const video = media.querySelector('video[data-src]');
     if (!video) return;
+    const toggle = media.querySelector('.preview-toggle');
     let hovered = false;
     let focused = false;
+    let manuallyActive = false;
     let wantsPreview = false;
+    const hoverIsUnavailable = () => window.matchMedia('(hover: none)').matches;
+    const syncToggle = () => {
+      if (!toggle) return;
+      const repo = media.closest('.card')?.dataset.repoName || '';
+      toggle.textContent = manuallyActive ? '■' : '▶';
+      toggle.setAttribute('aria-pressed', String(manuallyActive));
+      toggle.setAttribute('aria-label', manuallyActive ? t().previewStop(repo) : t().previewPlay(repo));
+    };
     const startPreview = () => {
       if (!video.src) video.src = video.dataset.src;
       video.play()
@@ -249,10 +268,15 @@ function bindPreviewPlayback() {
       media.classList.remove('preview-active');
     };
     const updatePreview = () => {
-      wantsPreview = (hovered || focused) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      wantsPreview = manuallyActive || ((hovered || focused) && !hoverIsUnavailable());
       if (wantsPreview) startPreview();
       else stopPreview();
     };
+    toggle?.addEventListener('click', () => {
+      manuallyActive = !manuallyActive;
+      syncToggle();
+      updatePreview();
+    });
     media.addEventListener('mouseenter', () => {
       hovered = true;
       updatePreview();
@@ -261,8 +285,8 @@ function bindPreviewPlayback() {
       hovered = false;
       updatePreview();
     });
-    media.addEventListener('focusin', () => {
-      focused = media.matches(':focus-visible');
+    media.addEventListener('focusin', (event) => {
+      focused = event.target.matches(':focus-visible');
       updatePreview();
     });
     media.addEventListener('focusout', () => {
@@ -316,7 +340,7 @@ loadMoreButton.addEventListener('click', (event) => {
   render();
   if (!shouldMoveFocus) return;
   const firstNewCard = [...gallery.querySelectorAll('.card')][previousVisibleCount];
-  firstNewCard?.querySelector('.card-media')?.focus();
+  firstNewCard?.querySelector('.media-link')?.focus();
 });
 searchInput.addEventListener('input', resetAndRender);
 sortSelect.addEventListener('change', resetAndRender);
