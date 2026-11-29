@@ -304,10 +304,17 @@ languageButtons.forEach((button) => {
     render();
   });
 });
-loadMoreButton.addEventListener('click', () => {
+let loadMoreUsedKeyboard = false;
+loadMoreButton.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') loadMoreUsedKeyboard = true;
+});
+loadMoreButton.addEventListener('click', (event) => {
+  const shouldMoveFocus = loadMoreUsedKeyboard || event.detail === 0;
+  loadMoreUsedKeyboard = false;
   const previousVisibleCount = visibleCount;
   visibleCount += PAGE_SIZE;
   render();
+  if (!shouldMoveFocus) return;
   const firstNewCard = [...gallery.querySelectorAll('.card')][previousVisibleCount];
   firstNewCard?.querySelector('.card-media')?.focus();
 });
