@@ -284,6 +284,12 @@ input:focus, select:focus { border-color: rgba(120, 247, 209, 0.72); box-shadow:
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
+.card-description {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
 .action-link {
   display: inline-flex;
