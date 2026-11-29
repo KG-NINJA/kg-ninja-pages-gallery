@@ -160,6 +160,9 @@ function cardHtml(site) {
   const shot = site.screenshot
     ? `<img src="${site.screenshot}" alt="${escapeHtml(t().screenshotAlt(site.repo))}" loading="lazy" decoding="async" fetchpriority="low">`
     : `<div class="placeholder-shot" aria-label="${escapeHtml(t().noRecording)}">404</div>`;
+  const preview = site.preview
+    ? `<video class="preview-video" data-src="${site.preview}" preload="none" muted loop playsinline disablepictureinpicture aria-hidden="true"></video>`
+    : '';
   const text = descriptionFor(site);
   const description = text ? `<p class="card-description">${escapeHtml(text)}</p>` : '';
   const issue = site.issue ? `<p class="issue-note">${escapeHtml(t().issuePrefix + site.issue)}</p>` : '';
@@ -169,7 +172,7 @@ function cardHtml(site) {
   return `
     <article class="card" data-repo="${escapeHtml(site.repo.toLowerCase())}">
       <a class="card-media" href="${site.pages_url}" target="_blank" rel="noopener" aria-label="${escapeHtml(t().openPagesAria(site.repo))}">
-        ${shot}
+        ${shot}${preview}
         <span class="order-badge">#${String(site.order).padStart(3, '0')}</span>
         <span class="status-badge ${status === 'ok' ? '' : status}">${escapeHtml(badgeLabel(site))}</span>
       </a>
@@ -226,10 +229,33 @@ function applyLanguage() {
   });
 }
 
+function bindPreviewPlayback() {
+  gallery.querySelectorAll('.card-media').forEach((media) => {
+    const video = media.querySelector('video[data-src]');
+    if (!video) return;
+    const startPreview = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!video.src) video.src = video.dataset.src;
+      video.play()
+        .then(() => media.classList.add('preview-active'))
+        .catch(() => {});
+    };
+    const stopPreview = () => {
+      video.pause();
+      media.classList.remove('preview-active');
+    };
+    media.addEventListener('mouseenter', startPreview);
+    media.addEventListener('mouseleave', stopPreview);
+    media.addEventListener('focusin', startPreview);
+    media.addEventListener('focusout', stopPreview);
+  });
+}
+
 function render() {
   const rows = filteredSites();
   const visibleRows = rows.slice(0, visibleCount);
   gallery.innerHTML = visibleRows.map(cardHtml).join('');
+  bindPreviewPlayback();
   emptyState.hidden = rows.length > 0;
   const remaining = Math.max(0, rows.length - visibleRows.length);
   loadMoreWrap.hidden = remaining === 0;

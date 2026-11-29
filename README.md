@@ -15,6 +15,7 @@ Then open `http://localhost:8080`.
 - `index.html`, `styles.css`, `app.js` — the static gallery
 - `data.js` — site metadata and concise Japanese/English descriptions in recording order
 - `assets/screenshots/` — optimized WebP screenshots extracted from the recordings
+- `assets/previews/` — short muted MP4 loops played while hovering or focusing a card thumbnail
 
 ## Deployment
 
