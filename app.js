@@ -262,7 +262,7 @@ function bindPreviewPlayback() {
       updatePreview();
     });
     media.addEventListener('focusin', () => {
-      focused = true;
+      focused = media.matches(':focus-visible');
       updatePreview();
     });
     media.addEventListener('focusout', () => {
