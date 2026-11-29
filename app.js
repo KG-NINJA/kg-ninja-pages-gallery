@@ -25,7 +25,8 @@ function matchesFilter(site) {
 function filteredSites() {
   const query = searchInput.value.trim().toLowerCase();
   const rows = sites.filter((site) => {
-    const matchesQuery = !query || site.repo.toLowerCase().includes(query);
+    const searchable = `${site.repo} ${site.description || ''}`.toLowerCase();
+    const matchesQuery = !query || searchable.includes(query);
     return matchesQuery && matchesFilter(site);
   });
   rows.sort((a, b) => sortSelect.value === 'name'
@@ -53,6 +54,7 @@ function cardHtml(site) {
   const shot = site.screenshot
     ? `<img src="${site.screenshot}" alt="${escapeHtml(site.repo)}の録画スクリーンショット" loading="lazy" decoding="async">`
     : '<div class="placeholder-shot" aria-label="録画なし">404</div>';
+  const description = site.description ? `<p class="card-description">${escapeHtml(site.description)}</p>` : '';
   const issue = site.issue ? `<p class="issue-note">録画時メモ: ${escapeHtml(site.issue)}</p>` : '';
   const unavailable = status === 'unavailable'
     ? '<p class="unavailable-note">Pages URLは見つかりましたが、録画時点では404だったためスクリーンショットはありません。</p>'
@@ -66,7 +68,7 @@ function cardHtml(site) {
       </a>
       <div class="card-body">
         <div class="card-title-row"><h2>${escapeHtml(site.repo)}</h2></div>
-        ${issue}${unavailable}
+        ${description}${issue}${unavailable}
         <div class="card-actions">
           <a class="action-link primary" href="${site.pages_url}" target="_blank" rel="noopener">Pagesを開く ↗</a>
           <a class="action-link secondary" href="${githubUrl}" target="_blank" rel="noopener">Repository</a>

@@ -13,7 +13,7 @@ Then open `http://localhost:8080`.
 ## Contents
 
 - `index.html`, `styles.css`, `app.js` — the static gallery
-- `data.js` — site metadata in recording order
+- `data.js` — site metadata and concise Japanese descriptions in recording order
 - `assets/screenshots/` — optimized WebP screenshots extracted from the recordings
 
 ## Deployment
