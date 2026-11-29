@@ -263,12 +263,21 @@ input:focus, select:focus { border-color: rgba(120, 247, 209, 0.72); box-shadow:
   pointer-events: none;
 }
 .card-media.preview-active .preview-video { opacity: 1; }
-.preview-hint {
+.media-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  text-decoration: none;
+}
+.media-link:focus-visible {
+  outline-offset: -4px;
+}
+.preview-toggle {
   position: absolute;
   left: 50%;
   top: 50%;
-  z-index: 3;
-  display: grid;
+  z-index: 4;
+  display: none;
   place-items: center;
   width: 58px;
   height: 58px;
@@ -279,14 +288,12 @@ input:focus, select:focus { border-color: rgba(120, 247, 209, 0.72); box-shadow:
   color: var(--text);
   font-size: 1.25rem;
   line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0.9);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
   transition: opacity 160ms ease, transform 160ms ease;
 }
 @media (hover: none) {
-  .preview-hint { opacity: 0.94; transform: translate(-50%, -50%) scale(1); }
-  .card-media.preview-active .preview-hint { opacity: 0; transform: translate(-50%, -50%) scale(0.86); }
+  .preview-toggle { display: grid; }
 }
 .card-media::after {
   content: "";
@@ -298,13 +305,14 @@ input:focus, select:focus { border-color: rgba(120, 247, 209, 0.72); box-shadow:
 }
 .order-badge, .status-badge {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   border-radius: 999px;
   backdrop-filter: blur(12px);
   font-weight: 800;
+  pointer-events: none;
 }
 .order-badge {
   left: 12px;
